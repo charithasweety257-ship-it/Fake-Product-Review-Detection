@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Product Analysis Report</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #080d1c;
+    color: white;
+    min-height: 100vh;
+    padding: 30px 15px;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 400px;
+    height: 400px;
+    background: #7045ef;
+    filter: blur(170px);
+    opacity: .23;
+    top: -120px;
+    left: -100px;
+    z-index: -1;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    width: 400px;
+    height: 400px;
+    background: #087cff;
+    filter: blur(170px);
+    opacity: .2;
+    bottom: -150px;
+    right: -100px;
+    z-index: -1;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    gap: 10px;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.logo span {
+    color: #9c83ff;
+}
+
+.badge {
+    background: #15372c;
+    color: #6df2b0;
+    border: 1px solid #28664c;
+    border-radius: 30px;
+    padding: 9px 14px;
+    font-size: 11px;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.header-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: clamp(27px, 5vw, 40px);
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.gradient {
+    background: linear-gradient(90deg,#a48aff,#45caff);
+    color: transparent;
+    -webkit-background-clip: text;
+}
+
+.header p {
+    color: #9ba8c3;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.card {
+    background: rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.13);
+    backdrop-filter: blur(18px);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 15px 45px rgba(0,0,0,.16);
+    animation: appear .7s ease both;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.section-title {
+    font-size: 19px;
+    margin-bottom: 20px;
+}
+
+.product-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    align-items: center;
+}
+
+.image-box {
+    background: rgba(255,255,255,.04);
+    border: 1px dashed #6558a8;
+    border-radius: 15px;
+    min-height: 280px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.image-box img {
+    max-width: 100%;
+    max-height: 270px;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.details {
+    display: grid;
+    gap: 12px;
+}
+
+.detail {
+    background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.07);
+    padding: 14px;
+    border-radius: 11px;
+}
+
+.detail small {
+    display: block;
+    color: #9ba8c3;
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+.detail strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 15px;
+}
+
+.analysis-box {
+    padding: 20px;
+    background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 14px;
+    transition: .3s;
+}
+
+.analysis-box:hover {
+    transform: translateY(-4px);
+    border-color: #7761d9;
+}
+
+.analysis-box .icon {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.analysis-box small {
+    color: #9ba8c3;
+    font-size: 11px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.analysis-box h3 {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.status-box {
+    padding: 24px;
+    border-radius: 15px;
+    background: rgba(115,91,220,.10);
+    border: 1px solid rgba(140,112,255,.25);
+}
+
+.status-box h2 {
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.status-value {
+    font-size: 20px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.message {
+    margin-top: 15px;
+    color: #b4bfd5;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.product-info {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.product-info .detail {
+    min-width: 0;
+}
+
+.button {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 16px;
+    background: linear-gradient(100deg,#7049ed,#367cf5);
+    color: white;
+    text-decoration: none;
+    border-radius: 11px;
+    font-weight: 700;
+    font-size: 14px;
+    transition: .3s;
+    margin-top: 25px;
+}
+
+.button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(100,80,240,.3);
+}
+
+.footer {
+    text-align: center;
+    color: #7886a2;
+    font-size: 11px;
+    padding: 25px 0;
+}
+
+@media(max-width:650px) {
+    .product-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .analysis-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .product-info {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 18px;
+    }
+}
+
+@media(max-width:380px) {
+    .analysis-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    body {
+        background: white;
+        color: black;
+    }
+
+    .card, .analysis-box, .detail, .status-box {
+        background: white;
+        color: black;
+        border: 1px solid #ccc;
+        box-shadow: none;
+    }
+
+    .button {
+        display: none;
+    }
+
+    .header p, .message, .detail small,
+    .analysis-box small {
+        color: #444;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <nav class="navbar">
+        <div class="logo">NEXUS<span> AI.</span></div>
+        <div class="badge">● ANALYSIS COMPLETED</div>
+    </nav>
+
+    <header class="header">
+        <div class="header-icon">🔬</div>
+        <h1>Product <span class="gradient">Analysis Report</span></h1>
+        <p>AI-powered product image analysis and authenticity assessment</p>
+    </header>
+
+    <!-- PRODUCT INFORMATION -->
+
+    <section class="card">
+
+        <h2 class="section-title">📦 Uploaded Product</h2>
+
+        <div class="product-layout">
+
+            <div class="image-box">
+                <img src="{{ image_url }}" alt="Uploaded Product">
+            </div>
+
+            <div class="details">
+
+                <div class="detail">
+                    <small>PRODUCT CATEGORY</small>
+                    <strong>{{ category }}</strong>
+                </div>
+
+                <div class="detail">
+                    <small>PRODUCT NAME</small>
+                    <strong>{{ product }}</strong>
+                </div>
+
+                <div class="detail">
+                    <small>BARCODE</small>
+                    <strong>{{ barcode }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- IMAGE ANALYSIS -->
+
+    <section class="card">
+
+        <h2 class="section-title">🖼️ Image Analysis</h2>
+
+        <div class="analysis-grid">
+
+            <div class="analysis-box">
+                <div class="icon">✅</div>
+                <small>IMAGE STATUS</small>
+                <h3>{{ result.status }}</h3>
+            </div>
+
+            <div class="analysis-box">
+                <div class="icon">↔️</div>
+                <small>IMAGE WIDTH</small>
+                <h3>{{ result.image_width }} px</h3>
+            </div>
+
+            <div class="analysis-box">
+                <div class="icon">↕️</div>
+                <small>IMAGE HEIGHT</small>
+                <h3>{{ result.image_height }} px</h3>
+            </div>
+
+            <div class="analysis-box">
+                <div class="icon">💾</div>
+                <small>IMAGE SIZE</small>
+                <h3>{{ result.image_size }} bytes</h3>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- AUTHENTICITY -->
+
+    <section class="card">
+
+        <h2 class="section-title">🛡️ Product Authenticity</h2>
+
+        <div class="status-box">
+            <h2>Authenticity Assessment</h2>
+            <div class="status-value">
+                {{ result.authenticity }}
+            </div>
+        </div>
+
+    </section>
+
+    <!-- CONDITION -->
+
+    <section class="card">
+
+        <h2 class="section-title">🔍 Product Condition</h2>
+
+        <div class="status-box">
+            <h2>Physical Condition Assessment</h2>
+            <div class="status-value">
+                {{ result.condition }}
+            </div>
+        </div>
+
+    </section>
+
+    <!-- MESSAGE -->
+
+    <section class="card">
+
+        <h2 class="section-title">📊 AI Analysis Summary</h2>
+
+        <p class="message">
+            {{ result.message }}
+        </p>
+
+        <a href="/" class="button">
+            ↻ ANALYZE ANOTHER PRODUCT
+        </a>
+
+        <button class="button" onclick="window.print()"
+                style="border:none;cursor:pointer;">
+            🖨️ PRINT REPORT
+        </button>
+
+    </section>
+
+    <footer class="footer">
+        NEXUS AI | Product Authenticity Detection System
+        <br><br>
+        Intelligent Analysis • Product Security • AI Technology
+    </footer>
+
+</div>
+
+</body>
+</html>

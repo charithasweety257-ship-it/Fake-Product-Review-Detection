@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Product Authenticity Detection</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #080d1c;
+    color: white;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background: #6938ef;
+    filter: blur(180px);
+    opacity: .28;
+    top: -150px;
+    left: -150px;
+    z-index: -1;
+    animation: float 8s infinite alternate;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    width: 450px;
+    height: 450px;
+    background: #087cff;
+    filter: blur(180px);
+    opacity: .2;
+    bottom: -150px;
+    right: -100px;
+    z-index: -1;
+    animation: float 7s infinite alternate-reverse;
+}
+
+@keyframes float {
+    from { transform: translate(0,0); }
+    to { transform: translate(80px,50px); }
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 35px 22px;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 55px;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+}
+
+.logo span {
+    color: #9d83ff;
+}
+
+.status {
+    padding: 9px 16px;
+    border: 1px solid #315a49;
+    background: #123126;
+    color: #70efb0;
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 42px;
+}
+
+.tag {
+    display: inline-block;
+    color: #b5a2ff;
+    background: #211a43;
+    border: 1px solid #49378c;
+    padding: 9px 17px;
+    border-radius: 30px;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: clamp(30px,5vw,52px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -2px;
+}
+
+.gradient {
+    background: linear-gradient(90deg,#a58bff,#44c8ff);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    color: #a8b1c8;
+    margin-top: 17px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card, .glass {
+    background: rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(18px);
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.15);
+}
+
+.stat-card {
+    padding: 20px;
+}
+
+.stat-card small {
+    color: #9ba8c3;
+}
+
+.stat-card h2 {
+    margin-top: 10px;
+    font-size: 23px;
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap: 22px;
+}
+
+.glass {
+    padding: 27px;
+    margin-bottom: 22px;
+}
+
+.section-title {
+    font-size: 20px;
+    margin-bottom: 9px;
+}
+
+.subtitle {
+    color: #9ba8c3;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 23px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 17px 0 9px;
+    color: #dce3f4;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,.15);
+    background: #111a30;
+    color: white;
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #8e72ff;
+    box-shadow: 0 0 0 3px rgba(142,114,255,.12);
+}
+
+select option {
+    background: #111a30;
+}
+
+.upload-box {
+    border: 2px dashed #6356a2;
+    border-radius: 15px;
+    background: rgba(111,85,220,.08);
+    padding: 24px;
+    text-align: center;
+    margin-top: 10px;
+}
+
+.upload-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.upload-box p {
+    color: #aeb9d0;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+#preview {
+    display: none;
+    max-width: 220px;
+    max-height: 220px;
+    object-fit: contain;
+    margin: 18px auto;
+    border-radius: 13px;
+    border: 1px solid #7563c9;
+}
+
+.btn {
+    width: 100%;
+    padding: 16px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(100deg,#7049ed,#367cf5);
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .3s;
+    box-shadow: 0 8px 25px rgba(95,83,235,.25);
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(95,83,235,.4);
+}
+
+.features {
+    display: grid;
+    gap: 16px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 16px;
+    background: rgba(255,255,255,.04);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.08);
+}
+
+.feature-icon {
+    font-size: 24px;
+}
+
+.feature h3 {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.feature p {
+    font-size: 11px;
+    color: #9ba8c3;
+    line-height: 1.6;
+}
+
+.divider {
+    height: 1px;
+    background: rgba(255,255,255,.1);
+    margin: 25px 0;
+}
+
+.footer {
+    text-align: center;
+    color: #8290ad;
+    font-size: 11px;
+    padding: 25px 0;
+}
+
+@media(max-width:750px) {
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .navbar {
+        margin-bottom: 40px;
+    }
+
+    .glass {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <nav class="navbar">
+        <div class="logo">NEXUS<span> AI.</span></div>
+        <div class="status">● AI PLATFORM</div>
+    </nav>
+
+    <header class="hero">
+        <div class="tag">✦ INTELLIGENT PRODUCT SECURITY</div>
+
+        <h1>
+            AI Product <br>
+            <span class="gradient">Authenticity Detection</span>
+        </h1>
+
+        <p>
+            Smart AI technology to identify suspicious products
+            and detect fake customer reviews.
+            <br>Protecting customers with intelligent analysis.
+        </p>
+    </header>
+
+    <div class="stats">
+        <div class="stat-card">
+            <small>🔍 Product Analysis</small>
+            <h2>AI Vision</h2>
+        </div>
+
+        <div class="stat-card">
+            <small>⭐ Review Detection</small>
+            <h2>AI NLP</h2>
+        </div>
+
+        <div class="stat-card">
+            <small>🛡️ Security System</small>
+            <h2>Smart Scan</h2>
+        </div>
+    </div>
+
+    <div class="main-grid">
+
+        <!-- PRODUCT ANALYSIS -->
+
+        <section class="glass">
+
+            <h2 class="section-title">
+                📦 Product Image Analysis
+            </h2>
+
+            <p class="subtitle">
+                Upload a clear product image to start
+                AI-powered product analysis.
+            </p>
+
+            <form action="{{ url_for('analyze_product_route') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <label>Select Product Category</label>
+
+                <select name="category" required>
+                    <option value="">Choose Category</option>
+                    <option value="Face Wash">Face Wash</option>
+                    <option value="Cream">Cream</option>
+                    <option value="Cosmetics">Cosmetics</option>
+                    <option value="Food">Food</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                 <label>Product Name</label>
+                <input type="text"
+                       name="product"
+                       placeholder="Enter product name">
+
+                <label>Barcode (Optional)</label>
+                <input type="text"
+                       name="barcode"
+                       placeholder="Enter barcode number">
+
+                <label>Upload Product Photo</label>
+
+                <div class="upload-box">
+
+                    <div class="upload-icon">📸</div>
+
+                    <p>Choose a product image for AI analysis</p>
+
+                    <input type="file"
+                           name="product_image"
+                           id="productImage"
+                           accept=".png,.jpg,.jpeg,.webp"
+                           required>
+
+                    <img id="preview" alt="Product Preview">
+
+                    <p>Supported: PNG, JPG, JPEG, WEBP | Max 5 MB</p>
+
+                </div>
+
+                <button class="btn" type="submit">
+                    ✦ ANALYZE PRODUCT
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- RIGHT SIDE -->
+
+        <div>
+
+            <section class="glass">
+
+                <h2 class="section-title">
+                    ⚡ AI Intelligence
+                </h2>
+
+                <p class="subtitle">
+                    Intelligent features of our product security platform.
+                </p>
+
+                <div class="features">
+
+                    <div class="feature">
+                        <div class="feature-icon">🔬</div>
+                        <div>
+                            <h3>Image Analysis</h3>
+                            <p>Analyze uploaded product images.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature">
+                        <div class="feature-icon">🛡️</div>
+                        <div>
+                            <h3>Authenticity Detection</h3>
+                            <p>AI-based product authenticity assessment.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature">
+                        <div class="feature-icon">⭐</div>
+                        <div>
+                            <h3>Fake Review Detection</h3>
+                            <p>Identify suspicious customer reviews.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature">
+                        <div class="feature-icon">📊</div>
+                        <div>
+                            <h3>Analysis Report</h3>
+                            <p>View the product analysis report.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- REVIEW DETECTION -->
+
+            <section class="glass">
+
+                <h2 class="section-title">
+                    ⭐ Fake Review Detection
+                </h2>
+
+                <p class="subtitle">
+                    Enter a product review to check whether
+                    it is genuine or fake.
+                </p>
+
+                <form action="{{ url_for('predict') }}"
+                      method="POST">
+
+                    <label>Enter Product Review</label>
+
+                    <textarea name="review"
+                              rows="5"
+                              placeholder="Enter your product review here..."
+                              required></textarea>
+
+                    <button type="submit" class="btn">
+                        ✦ DETECT FAKE REVIEW
+                    </button>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </div>
+
+    <footer class="footer">
+        <div class="divider"></div>
+        NEXUS AI — Product Authenticity Detection System
+        <br><br>
+        Intelligent Security • Smart Analysis • AI Technology
+    </footer>
+
+</div>
+
+<script>
+const input = document.getElementById("productImage");
+const preview = document.getElementById("preview");
+
+input.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) {
+        preview.style.display = "none";
+        return;
+    }
+
+    const allowed = ["image/png", "image/jpeg", "image/webp"];
+
+    if (!allowed.includes(file.type)) {
+        alert("Please select PNG, JPG, JPEG or WEBP image.");
+        this.value = "";
+        preview.style.display = "none";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Image size must be less than 5 MB.");
+        this.value = "";
+        preview.style.display = "none";
+        return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+});
+</script>
+
+</body>
+</html>

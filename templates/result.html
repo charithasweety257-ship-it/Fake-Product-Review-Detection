@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Review Detection Result</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #080d1c;
+    color: white;
+    min-height: 100vh;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 55px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #a48aff;
+}
+
+.badge {
+    color: #70efb0;
+    background: #15372c;
+    border: 1px solid #28664c;
+    border-radius: 30px;
+    padding: 9px 14px;
+    font-size: 11px;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.header .icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+h1 {
+    font-size: clamp(28px,5vw,42px);
+    margin-bottom: 12px;
+}
+
+.gradient {
+    background: linear-gradient(90deg,#a48aff,#45caff);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.header p {
+    color: #9ba8c3;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.card {
+    background: rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(15px);
+    border-radius: 18px;
+    padding: 27px;
+    margin-bottom: 22px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.2);
+}
+
+.title {
+    font-size: 19px;
+    margin-bottom: 20px;
+}
+
+.result-box {
+    text-align: center;
+    padding: 35px 15px;
+    background: rgba(112,73,237,.10);
+    border: 1px solid rgba(145,120,255,.3);
+    border-radius: 15px;
+}
+
+.result-icon {
+    font-size: 48px;
+    margin-bottom: 18px;
+}
+
+.result-label {
+    color: #aeb9d0;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.result {
+    font-size: clamp(23px,5vw,32px);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.review {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 12px;
+    padding: 20px;
+    color: #d5ddef;
+    font-size: 14px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.info {
+    color: #aeb9d0;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 15px;
+}
+
+.button {
+    display: block;
+    text-align: center;
+    padding: 16px;
+    border-radius: 11px;
+    background: linear-gradient(100deg,#7049ed,#367cf5);
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    margin-top: 22px;
+    transition: .3s;
+}
+
+.button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(100,80,240,.3);
+}
+
+.footer {
+    text-align: center;
+    color: #7886a2;
+    font-size: 11px;
+    padding: 25px 0;
+}
+
+@media print {
+    body {
+        background: white;
+        color: black;
+    }
+    .card, .result-box, .review {
+        background: white;
+        color: black;
+        border: 1px solid #ccc;
+        box-shadow: none;
+    }
+    .button {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <nav class="navbar">
+        <div class="logo">NEXUS<span> AI.</span></div>
+        <div class="badge">● AI REVIEW SCAN</div>
+    </nav>
+
+    <header class="header">
+        <div class="icon">⭐</div>
+        <h1>Fake Review <span class="gradient">Detection</span></h1>
+        <p>
+            Artificial Intelligence powered customer review analysis.
+            <br>Review classification report.
+        </p>
+    </header>
+
+    <section class="card">
+
+        <h2 class="title">🛡️ Detection Result</h2>
+
+        <div class="result-box">
+
+            <div class="result-icon">🔍</div>
+
+            <p class="result-label">
+                AI REVIEW CLASSIFICATION
+            </p>
+
+            <div class="result">
+                {{ prediction }}
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <h2 class="title">📝 Submitted Review</h2>
+
+        <div class="review">{{ review }}</div>
+
+        <p class="info">
+            This review was processed using the existing
+            machine learning classification model.
+            The displayed classification is based on the model prediction.
+        </p>
+
+    </section>
+
+    <section class="card">
+
+        <h2 class="title">📊 Analysis Information</h2>
+
+        <p class="info">
+            Detection Type: Fake Review Classification
+            <br>
+            Analysis Engine: Machine Learning Model
+            <br>
+            Output: {{ prediction }}
+        </p>
+
+        <a href="/" class="button">
+            ↻ ANALYZE ANOTHER REVIEW
+        </a>
+
+        <button class="button"
+                onclick="window.print()"
+                style="width:100%;border:none;cursor:pointer;">
+            🖨️ PRINT REPORT
+        </button>
+
+    </section>
+
+    <footer class="footer">
+        NEXUS AI — Product Authenticity Detection System
+        <br><br>
+        Intelligent Security • Smart Analysis • AI Technology
+    </footer>
+
+</div>
+
+</body>
+</html>

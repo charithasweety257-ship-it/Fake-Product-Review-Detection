@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Product Authenticity Detection</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    padding: 30px 15px;
+    background: linear-gradient(135deg,#101b40,#3448a0,#7655b8);
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 35px;
+    border-radius: 22px;
+    box-shadow: 0 15px 50px rgba(0,0,0,.25);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    font-size: 45px;
+    margin-bottom: 12px;
+}
+
+h1 {
+    color: #263b80;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 15px;
+}
+
+.section-title {
+    color: #3448a0;
+    font-size: 22px;
+    margin: 25px 0;
+    text-align: center;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    color: #333;
+    margin: 18px 0 9px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #d6dbea;
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+    background: #fafbff;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #5369d8;
+}
+
+.upload-box {
+    border: 2px dashed #8292dc;
+    border-radius: 15px;
+    padding: 25px 15px;
+    text-align: center;
+    background: #f5f6ff;
+}
+
+.upload-box p {
+    color: #5364ad;
+    margin-bottom: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(90deg,#405bd2,#9259d6);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: .9;
+}
+
+.camera-box {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 15px;
+    background: #f5f6ff;
+    text-align: center;
+}
+
+video, #photoPreview {
+    width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #111;
+    margin-top: 12px;
+}
+
+#photoPreview {
+    display: none;
+    background: #fff;
+}
+
+.camera-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.camera-buttons button {
+    flex: 1;
+}
+
+#cameraStatus {
+    margin-top: 12px;
+    color: #5364ad;
+    font-size: 14px;
+}
+
+.divider {
+    border: 0;
+    border-top: 1px solid #e5e5e5;
+    margin: 35px 0;
+}
+
+.footer {
+    text-align: center;
+    color: #999;
+    margin-top: 30px;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 22px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .camera-buttons {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="logo">🔍</div>
+        <h1>AI Product Authenticity Detection</h1>
+        <p class="subtitle">
+            Smart AI technology to identify product authenticity
+        </p>
+    </div>
+
+    <h2 class="section-title">📦 Product Image Analysis</h2>
+
+    <form id="productForm"
+          action="/analyze-product"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <label>Select Product Category</label>
+
+        <select name="category" required>
+            <option value="">Choose category</option>
+            <option>Face Wash</option>
+            <option>Soap</option>
+            <option>Cream</option>
+            <option>Body Lotion</option>
+            <option>Makeup</option>
+            <option>Petrol</option>
+            <option>Diesel</option>
+            <option>Other</option>
+        </select>
+
+        <label>Upload Product Photo</label>
+
+        <div class="upload-box">
+            <p>📸 Upload a clear product image</p>
+
+            <input
+                type="file"
+                id="productImage"
+                name="product_image"
+                accept=".png,.jpg,.jpeg,.webp"
+                required
+            >
+        </div>
+
+        <div class="camera-box">
+
+            <h3>📷 Live Camera</h3>
+
+            <video id="camera" autoplay playsinline
+                   style="display:none"></video>
+
+            <canvas id="canvas" style="display:none"></canvas>
+
+            <img id="photoPreview" alt="Captured product photo">
+
+            <div class="camera-buttons">
+
+                <button type="button" id="startCamera">
+                    Open Camera
+                </button>
+
+                <button type="button" id="capturePhoto">
+                    Capture Photo
+                </button>
+
+            </div>
+
+            <button type="button" id="stopCamera">
+                Close Camera
+            </button>
+
+            <p id="cameraStatus">
+                Camera not started.
+            </p>
+
+        </div>
+
+        <button type="submit">
+            🔍 Analyze Product
+        </button>
+
+    </form>
+
+    <hr class="divider">
+
+    <h2 class="section-title">⭐ Fake Review Detection</h2>
+
+    <form action="/predict" method="POST">
+
+        <label>Enter Product Review</label>
+
+        <textarea
+            name="review"
+            rows="5"
+            placeholder="Enter your product review here..."
+            required
+        ></textarea>
+
+        <button type="submit">
+            Analyze Review
+        </button>
+
+    </form>
+
+    <div class="footer">
+        AI Powered Product Authenticity Detection System
+    </div>
+
+</div>
+
+<script>
+
+const video = document.getElementById("camera");
+const canvas = document.getElementById("canvas");
+const preview = document.getElementById("photoPreview");
+const fileInput = document.getElementById("productImage");
+const statusText = document.getElementById("cameraStatus");
+
+let cameraStream = null;
+
+document.getElementById("startCamera").addEventListener("click", async () => {
+
+    try {
+
+        if (!navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia) {
+            throw new Error("Camera requires HTTPS or localhost.");
+        }
+
+        stopCamera();
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+        });
+
+        video.srcObject = cameraStream;
+        video.style.display = "block";
+
+        preview.style.display = "none";
+
+        statusText.textContent = "Camera is ready!";
+
+    } catch (error) {
+
+        statusText.textContent =
+            "Camera error: " + error.message;
+
+    }
+
+});
+
+document.getElementById("capturePhoto").addEventListener("click", () => {
+
+    if (!cameraStream || video.readyState < 2) {
+
+        statusText.textContent = "Please open camera first.";
+        return;
+
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext("2d");
+
+    context.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    canvas.toBlob((blob) => {
+
+        if (!blob) {
+            statusText.textContent = "Photo capture failed.";
+            return;
+        }
+
+        const capturedFile = new File(
+            [blob],
+            "captured-product.jpg",
+            { type: "image/jpeg" }
+        );
+
+        const dataTransfer = new DataTransfer();
+
+        dataTransfer.items.add(capturedFile);
+
+        fileInput.files = dataTransfer.files;
+
+        preview.src = URL.createObjectURL(blob);
+        preview.style.display = "block";
+
+        statusText.textContent =
+            "Photo captured successfully!";
+
+    }, "image/jpeg", 0.90);
+
+});
+
+fileInput.addEventListener("change", () => {
+
+    if (fileInput.files.length > 0) {
+
+        const file = fileInput.files[0];
+
+        const imageUrl = URL.createObjectURL(file);
+
+        preview.src = imageUrl;
+        preview.style.display = "block";
+
+        statusText.textContent = "Image selected successfully!";
+
+    }
+
+});
+
+function stopCamera() {
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(track => track.stop());
+
+        cameraStream = null;
+
+    }
+
+    video.srcObject = null;
+    video.style.display = "none";
+
+}
+
+document.getElementById("stopCamera").addEventListener(
+    "click",
+    () => {
+        stopCamera();
+        statusText.textContent = "Camera closed.";
+    }
+);
+
+document.getElementById("productForm").addEventListener(
+    "submit",
+    () => {
+        stopCamera();
+    }
+);
+
+</script>
+
+</body>
+</html>
